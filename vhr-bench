@@ -863,9 +863,9 @@ main() {
         echo
         echo "Nothing was uploaded. To compare this server with results from other hosts,"
         echo "create a free account, copy your upload token from"
-        echo "https://vpshostreview.com/user/benchmarks and run:"
+        echo "https://vpshostreview.com/user/benchmarks?utm_source=vhr-bench&utm_medium=cli and run:"
         echo "  $(rerun_command) --token YOUR_UPLOAD_TOKEN"
-        echo "Published comparisons: https://vpshostreview.com/vps-benchmarks"
+        echo "Published comparisons: https://vpshostreview.com/vps-benchmarks?utm_source=vhr-bench&utm_medium=cli"
         exit 0
     fi
 
@@ -917,7 +917,7 @@ EOF
         echo "Publish it by reviewing the host you just measured: ${review_url}"
         echo "The result is attached to that review when you submit it."
     else
-        echo "Publish it by reviewing the host you measured: https://vpshostreview.com/user/benchmarks"
+        echo "Publish it by reviewing the host you measured: https://vpshostreview.com/user/benchmarks?utm_source=vhr-bench&utm_medium=cli"
     fi
 }
 

@@ -59,7 +59,7 @@ main() {
     echo "Installed to ${DEST}."
     echo "Run it with:  vhr-bench"
     echo "To upload a result to your account, add --token YOUR_UPLOAD_TOKEN"
-    echo "(get one at https://vpshostreview.com/user/benchmarks)."
+    echo "(get one at https://vpshostreview.com/user/benchmarks?utm_source=vhr-bench&utm_medium=cli)."
 }
 
 # apt-get waits up to five minutes for the dpkg lock instead of failing at once while

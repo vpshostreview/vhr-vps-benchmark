@@ -4,7 +4,7 @@ A free, open-source command-line tool that measures the real performance of any 
 It tests the processor, memory, and disk and prints the results. No account is needed.
 
 If you want to compare your server with other people's, you can optionally upload the
-result to your [VPS Host Review](https://vpshostreview.com) account. A result is published
+result to your [VPS Host Review](https://vpshostreview.com/?utm_source=github&utm_medium=referral&utm_campaign=vhr-bench-readme) account. A result is published
 through your review of the host you measured: the tool prints the link to that review form
 after the upload, and submitting the review attaches the result to it.
 
@@ -22,7 +22,7 @@ curl -fsSL https://github.com/vpshostreview/vhr-vps-benchmark/releases/latest/do
 ```
 
 To upload the result to your account as well, add your upload token from
-<https://vpshostreview.com/user/benchmarks>:
+[vpshostreview.com/user/benchmarks](https://vpshostreview.com/user/benchmarks?utm_source=github&utm_medium=referral&utm_campaign=vhr-bench-readme):
 
 ```bash
 curl -fsSL https://github.com/vpshostreview/vhr-vps-benchmark/releases/latest/download/vhr-bench | bash -s -- --cleanup --token YOUR_UPLOAD_TOKEN
@@ -119,7 +119,7 @@ The results print on screen when the run finishes, in about a minute. Nothing is
 Output from a real run on a 4-core GitHub Actions runner.
 
 To upload a result as well, get your personal upload token from
-<https://vpshostreview.com/user/benchmarks>, then:
+[vpshostreview.com/user/benchmarks](https://vpshostreview.com/user/benchmarks?utm_source=github&utm_medium=referral&utm_campaign=vhr-bench-readme), then:
 
 ```bash
 vhr-bench --token YOUR_UPLOAD_TOKEN
