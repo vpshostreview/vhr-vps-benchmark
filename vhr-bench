@@ -687,7 +687,9 @@ show() { # $1 = the value, $2 = the line to print when it is a real reading
     if is_zero "$1"; then echo "not measured"; else echo "$2"; fi
 }
 
-json_escape() { echo "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+# JSON forbids raw control characters inside a string, and the server refuses the whole
+# upload over one, so each becomes a space before backslashes and quotes are escaped.
+json_escape() { printf '%s' "$1" | tr '\000-\037' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g; s/^ *//; s/ *$//'; }
 
 # The command that runs vhr-bench again the way this run was started, for the hint
 # printed after a run without a token. Run from a file, BASH_SOURCE names that file.
@@ -795,7 +797,11 @@ main() {
     # shellcheck disable=SC1091 # os-release is the server's own file, read at run time
     distro="$( ( . /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-}" ) || echo '')"
     kernel="$(uname -r 2>/dev/null || echo '')"
-    virt_type="$(systemd-detect-virt 2>/dev/null || echo 'unknown')"
+    # On bare metal systemd-detect-virt prints "none" and exits 1, so "|| echo" would
+    # append a second line ("none\nunknown"), which broke the upload's JSON. Keep its
+    # first line whatever the exit status; only no output at all means unknown.
+    virt_type="$(systemd-detect-virt 2>/dev/null | head -n1 || true)"
+    [[ -n "$virt_type" ]] || virt_type="unknown"
 
     # --- Benchmarks ---------------------------------------------------------
     local cpu_out cpu_events mem_out mem_mibs memory_mb_per_sec rr rw
@@ -901,10 +907,20 @@ EOF
     fi
 
     echo "Uploading…"
-    response="$(curl -fsS -X POST "$API_URL" \
+    # No -f: a refusal (a bad token, a rate limit, a malformed field) answers with a JSON
+    # body saying why, and -f would throw that away and print only the status code. The
+    # status is appended on its own last line and split off below.
+    # curl writes the status line even when it never reached the server ("000"), so it
+    # is split off before either outcome is reported.
+    local http_status curl_rc=0
+    response="$(curl -sS -X POST "$API_URL" \
         -H "Authorization: Bearer ${TOKEN}" \
         -H "Content-Type: application/json" \
-        -d "$payload" 2>&1)" || err "Upload failed: $response"
+        -d "$payload" -w $'\n%{http_code}' 2>&1)" || curl_rc=$?
+    http_status="${response##*$'\n'}"
+    response="${response%$'\n'*}"
+    [[ $curl_rc -eq 0 ]] || err "Upload failed: $response"
+    [[ "$http_status" == 2?? ]] || err "Upload refused (HTTP ${http_status}): ${response}"
 
     echo "Done. Server response:"
     echo "$response"
